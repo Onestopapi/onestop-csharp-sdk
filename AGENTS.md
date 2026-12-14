@@ -283,13 +283,15 @@ Every Cloudflare method takes `CloudflareCall` and returns `CloudflareResponse`:
 - `Context`: send it on the next call.
 - `Token`: the Turnstile token, once solved.
 
+Use SDK 0.4.0 or newer. Send `request.GetBodyBytes()` through your HTTP client's byte-body API with `request.Headers`. For `application/octet-stream`, the JSON body holds one Latin-1 character per byte; text bodies use UTF-8.
+
 The loop (WAF, Turnstile, precursor interstitial): make each entry in `Requests` in order with your client and cookies, sending every header it lists, then call again with `Context` plus what each request returned:
 
 | `Purpose` | Send back on the next call |
 |---|---|
 | `challenge` | Its response body as `Response`, a `string` (challenge data is a string; only precursor minimal replies are JSON). |
 | `iframe` | Its HTML as `Html`, its final URL as `IframeUrl`, its `cf-ray` header as `BytecodeRayId`. |
-| `image` | The image size as `ImageWidth` and `ImageHeight` (`int?`). |
+| `image` | The image size as `ImageWidth` and `ImageHeight` (`int?`). Send its `Server-Timing` header unchanged as `ImageServerTiming` (API: `imageServerTiming`). Scripts that read it return HTTP 400 if it is missing. |
 | `pat` | Its HTTP status as `PatStatus` (`int?`). A 4xx is normal. `image` and `pat` come in the same response: send all three values together on the next call, each above 0. |
 | `form` | Nothing. POST it without following redirects, with the origin and referer it carries: its response is the cleared page and sets `cf_clearance`. |
 
