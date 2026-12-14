@@ -241,6 +241,7 @@ internal sealed class CloudflareWire
     public string? IframeUrl { get; init; }
     public int? ImageHeight { get; init; }
     public int? ImageWidth { get; init; }
+    public string? ImageServerTiming { get; init; }
     public int? PatStatus { get; init; }
     public string? Action { get; init; }
     public string? CData { get; init; }

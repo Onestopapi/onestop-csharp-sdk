@@ -83,7 +83,7 @@ public static class CloudflareWaf
                 {
                     hc.FollowRedirects(false);
                 }
-                var res = hc.Do(r.Method, r.Url, Headers.Cloudflare(r, acceptLanguage, page.Url, frameUrl), r.Body);
+                var res = hc.Do(r.Method, r.Url, Headers.Cloudflare(r, acceptLanguage, page.Url, frameUrl), r.GetBodyBytes());
                 switch (r.Purpose)
                 {
                     case "challenge":
@@ -107,6 +107,7 @@ public static class CloudflareWaf
                         }
                         next.ImageWidth = BinaryPrimitives.ReadInt32BigEndian(res.Content.AsSpan(16));
                         next.ImageHeight = BinaryPrimitives.ReadInt32BigEndian(res.Content.AsSpan(20));
+                        next.ImageServerTiming = res.Header("server-timing");
                         break;
                     case "pat":
                         next.PatStatus = res.Status; // a 4xx is normal

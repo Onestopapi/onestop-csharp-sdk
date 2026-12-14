@@ -223,6 +223,7 @@ public sealed class Session
             IframeUrl = Wire.Omit(call.IframeUrl),
             ImageHeight = call.ImageHeight,
             ImageWidth = call.ImageWidth,
+            ImageServerTiming = Wire.Omit(call.ImageServerTiming),
             PatStatus = call.PatStatus,
             Action = Wire.Omit(call.Action),
             CData = Wire.Omit(call.CData),

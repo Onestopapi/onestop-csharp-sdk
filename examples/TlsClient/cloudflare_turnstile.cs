@@ -94,7 +94,7 @@ public static class CloudflareTurnstile
             var next = new CloudflareCall { Context = step.Context, Action = action, CData = cData };
             foreach (var r in step.Requests)
             {
-                var res = hc.Do(r.Method, r.Url, Headers.Cloudflare(r, acceptLanguage, page.Url, frameUrl), r.Body);
+                var res = hc.Do(r.Method, r.Url, Headers.Cloudflare(r, acceptLanguage, page.Url, frameUrl), r.GetBodyBytes());
                 switch (r.Purpose)
                 {
                     case "challenge":
@@ -118,6 +118,7 @@ public static class CloudflareTurnstile
                         }
                         next.ImageWidth = BinaryPrimitives.ReadInt32BigEndian(res.Content.AsSpan(16));
                         next.ImageHeight = BinaryPrimitives.ReadInt32BigEndian(res.Content.AsSpan(20));
+                        next.ImageServerTiming = res.Header("server-timing");
                         break;
                     case "pat":
                         next.PatStatus = res.Status; // a 4xx is normal

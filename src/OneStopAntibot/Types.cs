@@ -93,6 +93,8 @@ public sealed class CloudflareCall
     public string IframeUrl { get; set; } = "";
     public int? ImageHeight { get; set; }
     public int? ImageWidth { get; set; }
+    /// <summary>The challenge image response's Server-Timing header; required by scripts that read it.</summary>
+    public string? ImageServerTiming { get; set; }
     public int? PatStatus { get; set; }
     public string Action { get; set; } = "";
     public string CData { get; set; } = "";
@@ -207,9 +209,34 @@ public sealed class CloudflareResponse : OneStopResponse
 /// <summary>One target request; <see cref="Purpose"/> is <c>challenge</c>, <c>iframe</c>, <c>image</c>, <c>pat</c> or <c>form</c>.</summary>
 public sealed class CloudflareHttpRequest
 {
+    private static readonly System.Text.Encoding BinaryEncoding = System.Text.Encoding.GetEncoding(
+        28591, System.Text.EncoderFallback.ExceptionFallback, System.Text.DecoderFallback.ExceptionFallback);
+
     public string Purpose { get; init; } = "";
     public string Method { get; init; } = "";
     public string Url { get; init; } = "";
     public IReadOnlyDictionary<string, string> Headers { get; init; } = new Dictionary<string, string>();
     public string Body { get; init; } = "";
+
+    /// <summary>The target request's content type, when supplied by the API.</summary>
+    [JsonIgnore]
+    public string ContentType
+    {
+        get
+        {
+            foreach (var header in Headers)
+                if (header.Key.Equals("content-type", StringComparison.OrdinalIgnoreCase)) return header.Value;
+            return "";
+        }
+    }
+
+    /// <summary>The exact target body bytes: binary payloads use one Latin-1 character per byte; text uses UTF-8.</summary>
+    public byte[] GetBodyBytes()
+    {
+        var contentType = ContentType.AsSpan();
+        var separator = contentType.IndexOf(';');
+        if (separator >= 0) contentType = contentType[..separator];
+        return contentType.Trim().Equals("application/octet-stream", StringComparison.OrdinalIgnoreCase)
+            ? BinaryEncoding.GetBytes(Body) : System.Text.Encoding.UTF8.GetBytes(Body);
+    }
 }

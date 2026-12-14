@@ -87,7 +87,7 @@ public static class CloudflarePrecursor
             call = new CloudflareCall { Context = step.Context };
             foreach (var r in step.Requests)
             {
-                var res = hc.Do(r.Method, r.Url, Headers.Post(acceptLanguage, "text/plain;charset=UTF-8", origin, page.Url).With(r.Headers), r.Body);
+                var res = hc.Do(r.Method, r.Url, Headers.Post(acceptLanguage, "text/plain;charset=UTF-8", origin, page.Url).With(r.Headers), r.GetBodyBytes());
                 if (res.Status < 200 || res.Status > 299 || !res.Body.StartsWith('{'))
                 {
                     throw new Exception($"FAIL precursor POST {posts} returned {res.Status}: {res.Body}");
